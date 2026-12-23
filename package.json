@@ -1,0 +1,28 @@
+{
+  "name": "notesketch-mcp",
+  "version": "1.0.0",
+  "description": "NoteSketch MCP — local study notebook and infinite whiteboard with Dagre auto-layout, validation, and MCP server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --open",
+    "serve": "node server.js",
+    "mcp": "node mcp-server.js",
+    "shortcut": "powershell -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
+    "test": "node --test tests/*.test.js",
+    "bench:tokens": "node scripts/benchmark-tokens.js",
+    "bench:diagrams": "node scripts/benchmark-diagrams.js",
+    "eval:scenarios": "node scripts/eval-scenarios.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "@napi-rs/canvas": "^1.2.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@toon-format/toon": "^4.4.0",
+    "js-tiktoken": "^1.0.21",
+    "mathjax-full": "^3.2.1",
+    "pdfjs-dist": "^6.5.438"
+  }
+}
