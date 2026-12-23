@@ -1,0 +1,747 @@
+{
+  "id": "note_34d730914185",
+  "title": "RAG Architecture — Study Demo",
+  "course": "AI Systems",
+  "mode": "split",
+  "createdAt": "2026-01-01T10:00:00.000Z",
+  "updatedAt": "2026-01-01T10:05:00.000Z",
+  "documentHtml": "<h1>RAG (Retrieval-Augmented Generation)</h1><p><strong>RAG</strong> grounds an LLM in <mark data-hl=\"yellow\">external, up-to-date knowledge</mark> at query time instead of relying solely on static training weights.</p><h2>1. Offline Indexing Pipeline</h2><ul><li><strong>Chunking:</strong> Split PDFs/notes into overlapping windows (300–500 tokens, 15% overlap) to preserve context across boundaries.</li><li><strong>Embeddings:</strong> Map each chunk into a dense vector <mark data-hl=\"green\">v ∈ ℝᵈ</mark>.</li><li><strong>Vector Store:</strong> Index vectors (HNSW / IVF) for fast approximate nearest-neighbor search.</li></ul><h2>2. Online Retrieval &amp; Generation</h2><ul><li><strong>Top-K Retrieval:</strong> Embed the user query and fetch the most similar chunks via <mark data-hl=\"blue\">cosine similarity</mark>.</li><li><strong>Grounded Prompt:</strong> Inject retrieved chunks into the LLM context so answers include <mark data-hl=\"pink\">verifiable citations</mark> and fewer hallucinations.</li></ul><blockquote><strong>Key Trade-off:</strong> Small chunks improve retrieval precision; larger chunks preserve surrounding reasoning context.</blockquote><p><br></p>",
+  "plainText": "RAG (Retrieval-Augmented Generation)\n\nRAG grounds an LLM in external, up-to-date knowledge at query time instead of relying solely on static training weights.\n\n1. Offline Indexing Pipeline\nChunking: Split PDFs/notes into overlapping windows (300–500 tokens, 15% overlap) to preserve context across boundaries.\nEmbeddings: Map each chunk into a dense vector v ∈ ℝᵈ.\nVector Store: Index vectors (HNSW / IVF) for fast approximate nearest-neighbor search.\n2. Online Retrieval & Generation\nTop-K Retrieval: Embed the user query and fetch the most similar chunks via cosine similarity.\nGrounded Prompt: Inject retrieved chunks into the LLM context so answers include verifiable citations and fewer hallucinations.\nKey Trade-off: Small chunks improve retrieval precision; larger chunks preserve surrounding reasoning context.",
+  "highlights": [
+    {
+      "color": "yellow",
+      "text": "external, up-to-date knowledge"
+    },
+    {
+      "color": "green",
+      "text": "v ∈ ℝᵈ"
+    },
+    {
+      "color": "blue",
+      "text": "cosine similarity"
+    },
+    {
+      "color": "pink",
+      "text": "verifiable citations"
+    }
+  ],
+  "slides": [],
+  "quizzes": [
+    {
+      "id": "quiz_21ff8a5eb59b",
+      "type": "mcq",
+      "question": "Why do we add overlap between chunks during RAG indexing?",
+      "answer": "To avoid splitting ideas across chunk boundaries",
+      "choices": [
+        "To avoid splitting ideas across chunk boundaries",
+        "To double the vector database storage size",
+        "To skip computing embeddings"
+      ],
+      "correctIndex": 0,
+      "explanation": "Overlap preserves continuity for sentences or formulas near chunk edges.",
+      "mastery": 0,
+      "attempts": 0,
+      "correctCount": 0,
+      "lastReviewedAt": null
+    },
+    {
+      "id": "quiz_98382e73ff74",
+      "type": "flashcard",
+      "question": "What is the main advantage of RAG over pure fine-tuning for course notes?",
+      "answer": "Freshness & grounded citations: you can update notes instantly without retraining the LLM.",
+      "mastery": 0,
+      "attempts": 0,
+      "correctCount": 0,
+      "lastReviewedAt": null
+    }
+  ],
+  "whiteboard": {
+    "viewport": {
+      "x": -5.466963172926398,
+      "y": 51.68291750431945,
+      "zoom": 0.6321854146907521
+    },
+    "layers": [
+      {
+        "id": "layer_default",
+        "name": "Default",
+        "visible": true,
+        "locked": false
+      }
+    ],
+    "elements": [
+      {
+        "id": "cnt_a60627fd",
+        "type": "container",
+        "x": 35,
+        "y": 12,
+        "w": 1178,
+        "h": 204,
+        "title": "1. Offline Indexing Pipeline",
+        "color": "#059669",
+        "fill": "rgba(5, 150, 105, 0.05)",
+        "dashed": true,
+        "strokeWidth": 1.8
+      },
+      {
+        "id": "cnt_a463ef3d",
+        "type": "container",
+        "x": 42,
+        "y": 256,
+        "w": 1454,
+        "h": 281,
+        "title": "2. Online Query & Generation",
+        "color": "#2563eb",
+        "fill": "rgba(37, 99, 235, 0.05)",
+        "dashed": true,
+        "strokeWidth": 1.8
+      },
+      {
+        "id": "el_0b5a35eb",
+        "type": "rect",
+        "groupId": "grp_53379831",
+        "x": 96,
+        "y": 107,
+        "w": 196,
+        "h": 58,
+        "color": "#059669",
+        "fill": "rgba(5, 150, 105, 0.09)",
+        "strokeWidth": 2,
+        "step": 1
+      },
+      {
+        "id": "el_1e12f66e",
+        "type": "text",
+        "groupId": "grp_53379831",
+        "x": 114,
+        "y": 126,
+        "text": "Course PDFs & Notes",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 1
+      },
+      {
+        "id": "el_d87e5de1",
+        "type": "rect",
+        "groupId": "grp_0b0debda",
+        "x": 364,
+        "y": 107,
+        "w": 188,
+        "h": 58,
+        "color": "#059669",
+        "fill": "rgba(5, 150, 105, 0.09)",
+        "strokeWidth": 2,
+        "step": 1
+      },
+      {
+        "id": "el_6f2bf712",
+        "type": "text",
+        "groupId": "grp_0b0debda",
+        "x": 382,
+        "y": 126,
+        "text": "Chunking + Overlap",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 1
+      },
+      {
+        "id": "el_7763ee5f",
+        "type": "rect",
+        "groupId": "grp_3c5116ac",
+        "x": 651,
+        "y": 107,
+        "w": 162,
+        "h": 58,
+        "color": "#059669",
+        "fill": "rgba(5, 150, 105, 0.09)",
+        "strokeWidth": 2,
+        "step": 1
+      },
+      {
+        "id": "el_f61d673d",
+        "type": "text",
+        "groupId": "grp_3c5116ac",
+        "x": 669,
+        "y": 126,
+        "text": "Embedding Model",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 1
+      },
+      {
+        "id": "el_1120abb4",
+        "type": "cylinder",
+        "groupId": "grp_24d7628c",
+        "x": 951,
+        "y": 98,
+        "w": 175,
+        "h": 76,
+        "color": "#059669",
+        "fill": "rgba(5, 150, 105, 0.09)",
+        "strokeWidth": 2,
+        "step": 2
+      },
+      {
+        "id": "el_e9da9465",
+        "type": "text",
+        "groupId": "grp_24d7628c",
+        "x": 971,
+        "y": 132,
+        "text": "Vector DB (HNSW)",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 2
+      },
+      {
+        "id": "el_28d0cad4",
+        "type": "actor",
+        "groupId": "grp_5f21769c",
+        "x": 125,
+        "y": 367,
+        "w": 138,
+        "h": 106,
+        "color": "#2563eb",
+        "fill": "rgba(37, 99, 235, 0.09)",
+        "strokeWidth": 2,
+        "step": 3
+      },
+      {
+        "id": "el_9e57766d",
+        "type": "text",
+        "groupId": "grp_5f21769c",
+        "x": 139,
+        "y": 445,
+        "text": "Student Query",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 3
+      },
+      {
+        "id": "el_2299b167",
+        "type": "rect",
+        "groupId": "grp_53f89297",
+        "x": 394,
+        "y": 349,
+        "w": 129,
+        "h": 58,
+        "color": "#2563eb",
+        "fill": "rgba(37, 99, 235, 0.09)",
+        "strokeWidth": 2,
+        "step": 3
+      },
+      {
+        "id": "el_cbeb0fb9",
+        "type": "text",
+        "groupId": "grp_53f89297",
+        "x": 412,
+        "y": 368,
+        "text": "Embed Query",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 3
+      },
+      {
+        "id": "el_5cfa9000",
+        "type": "diamond",
+        "groupId": "grp_c5facce7",
+        "x": 624,
+        "y": 332,
+        "w": 215,
+        "h": 92,
+        "color": "#7c3aed",
+        "fill": "rgba(124, 58, 237, 0.09)",
+        "strokeWidth": 2,
+        "step": 4
+      },
+      {
+        "id": "el_8260afe9",
+        "type": "text",
+        "groupId": "grp_c5facce7",
+        "x": 681,
+        "y": 368,
+        "text": "Top-K Search",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 4
+      },
+      {
+        "id": "el_875b7567",
+        "type": "rect",
+        "groupId": "grp_7514178a",
+        "x": 911,
+        "y": 359,
+        "w": 255,
+        "h": 58,
+        "color": "#2563eb",
+        "fill": "rgba(37, 99, 235, 0.09)",
+        "strokeWidth": 2,
+        "step": 5
+      },
+      {
+        "id": "el_51a778da",
+        "type": "text",
+        "groupId": "grp_7514178a",
+        "x": 929,
+        "y": 378,
+        "text": "Augmented Prompt + Context",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 5
+      },
+      {
+        "id": "el_9077658d",
+        "type": "cloud",
+        "groupId": "grp_2776a3ba",
+        "x": 1274,
+        "y": 388,
+        "w": 168,
+        "h": 84,
+        "color": "#e11d48",
+        "fill": "rgba(225, 29, 72, 0.09)",
+        "strokeWidth": 2,
+        "step": 6
+      },
+      {
+        "id": "el_fb791e30",
+        "type": "text",
+        "groupId": "grp_2776a3ba",
+        "x": 1303,
+        "y": 420,
+        "text": "LLM Generator",
+        "color": "#1e293b",
+        "fontSize": 15,
+        "step": 6
+      },
+      {
+        "id": "el_9626c341",
+        "type": "arrow",
+        "x1": 295,
+        "y1": 136,
+        "x2": 361,
+        "y2": 136,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "step": 1,
+        "startBinding": {
+          "elementId": "el_0b5a35eb",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_d87e5de1",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_be5e8b41",
+        "type": "rect",
+        "x": 302,
+        "y": 124,
+        "w": 52,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 1
+      },
+      {
+        "id": "el_fe6c3f1a",
+        "type": "text",
+        "x": 312.5,
+        "y": 127,
+        "text": "split",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 1
+      },
+      {
+        "id": "el_36f1534d",
+        "type": "arrow",
+        "x1": 555,
+        "y1": 136,
+        "x2": 648,
+        "y2": 136,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "step": 1,
+        "startBinding": {
+          "elementId": "el_d87e5de1",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_7763ee5f",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_bc88a56f",
+        "type": "rect",
+        "x": 572,
+        "y": 124,
+        "w": 59,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 1
+      },
+      {
+        "id": "el_40fae728",
+        "type": "text",
+        "x": 580,
+        "y": 127,
+        "text": "encode",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 1
+      },
+      {
+        "id": "el_263174e7",
+        "type": "arrow",
+        "x1": 816,
+        "y1": 136,
+        "x2": 948,
+        "y2": 136,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "animate": true,
+        "step": 2,
+        "startBinding": {
+          "elementId": "el_7763ee5f",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_1120abb4",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_caacdbf4",
+        "type": "rect",
+        "x": 853,
+        "y": 124,
+        "w": 59,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 2
+      },
+      {
+        "id": "el_3286290b",
+        "type": "text",
+        "x": 860,
+        "y": 127,
+        "text": "upsert",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 2
+      },
+      {
+        "id": "el_eec5ca10",
+        "type": "arrow",
+        "x1": 266,
+        "y1": 420,
+        "x2": 391,
+        "y2": 378,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "animate": true,
+        "step": 3,
+        "startBinding": {
+          "elementId": "el_28d0cad4",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_2299b167",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_220cadd9",
+        "type": "rect",
+        "x": 292,
+        "y": 387,
+        "w": 74,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 3
+      },
+      {
+        "id": "el_a2dbc1e6",
+        "type": "text",
+        "x": 300,
+        "y": 390,
+        "text": "question",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 3
+      },
+      {
+        "id": "el_7d586e1a",
+        "type": "arrow",
+        "x1": 526,
+        "y1": 378,
+        "x2": 621,
+        "y2": 378,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "animate": true,
+        "step": 4,
+        "startBinding": {
+          "elementId": "el_2299b167",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_5cfa9000",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_6e3ba276",
+        "type": "rect",
+        "x": 537,
+        "y": 366,
+        "w": 74,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 4
+      },
+      {
+        "id": "el_b2462386",
+        "type": "text",
+        "x": 545,
+        "y": 369,
+        "text": "q vector",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 4
+      },
+      {
+        "id": "el_dcd37db8",
+        "type": "arrow",
+        "x1": 842,
+        "y1": 378,
+        "x2": 948,
+        "y2": 136,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "dashed": true,
+        "bidirectional": true,
+        "animate": true,
+        "step": 4,
+        "startBinding": {
+          "elementId": "el_5cfa9000",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_1120abb4",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_01ec9be6",
+        "type": "rect",
+        "x": 869,
+        "y": 245,
+        "w": 52,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 4
+      },
+      {
+        "id": "el_f46021c9",
+        "type": "text",
+        "x": 877,
+        "y": 248,
+        "text": "Top-K",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 4
+      },
+      {
+        "id": "el_857d9f0d",
+        "type": "arrow",
+        "x1": 842,
+        "y1": 378,
+        "x2": 908,
+        "y2": 388,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "animate": true,
+        "step": 5,
+        "startBinding": {
+          "elementId": "el_5cfa9000",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_875b7567",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_18ea32ce",
+        "type": "rect",
+        "x": 846,
+        "y": 371,
+        "w": 59,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 5
+      },
+      {
+        "id": "el_46e3f9cf",
+        "type": "text",
+        "x": 853,
+        "y": 374,
+        "text": "chunks",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 5
+      },
+      {
+        "id": "el_2e4ae8d5",
+        "type": "arrow",
+        "x1": 1169,
+        "y1": 388,
+        "x2": 1271,
+        "y2": 430,
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "animate": true,
+        "step": 6,
+        "startBinding": {
+          "elementId": "el_875b7567",
+          "side": "right"
+        },
+        "endBinding": {
+          "elementId": "el_9077658d",
+          "side": "left"
+        }
+      },
+      {
+        "id": "el_66f5db0b",
+        "type": "rect",
+        "x": 1183,
+        "y": 397,
+        "w": 74,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 6
+      },
+      {
+        "id": "el_e840c87e",
+        "type": "text",
+        "x": 1191,
+        "y": 400,
+        "text": "generate",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 6
+      },
+      {
+        "id": "el_f6dc816f",
+        "type": "arrow",
+        "x1": 1358,
+        "y1": 475,
+        "x2": 194,
+        "y2": 476,
+        "waypoints": [
+          {
+            "x": 1358,
+            "y": 505
+          },
+          {
+            "x": 194,
+            "y": 505
+          }
+        ],
+        "color": "#475569",
+        "strokeWidth": 2.2,
+        "dashed": true,
+        "animate": true,
+        "step": 6,
+        "startBinding": {
+          "elementId": "el_9077658d",
+          "side": "bottom"
+        },
+        "endBinding": {
+          "elementId": "el_28d0cad4",
+          "side": "bottom"
+        }
+      },
+      {
+        "id": "el_09940f6b",
+        "type": "rect",
+        "x": 724,
+        "y": 493,
+        "w": 104,
+        "h": 22,
+        "color": "transparent",
+        "fill": "#ffffff",
+        "strokeWidth": 0,
+        "_stepHideBadge": true,
+        "step": 6
+      },
+      {
+        "id": "el_fd05cca5",
+        "type": "text",
+        "x": 733,
+        "y": 496,
+        "text": "cited answer",
+        "color": "#475569",
+        "fontSize": 13,
+        "_stepHideBadge": true,
+        "step": 6
+      },
+      {
+        "id": "el_9a775e1b",
+        "type": "latex",
+        "x": 60,
+        "y": 583,
+        "w": 224,
+        "h": 61,
+        "tex": "\\text{sim}(q, d) = \\frac{q \\cdot d}{\\|q\\|\\,\\|d\\|}",
+        "color": "#1e293b",
+        "fontSize": 22,
+        "step": 4
+      },
+      {
+        "id": "el_f9cc5d21",
+        "type": "code",
+        "x": 420,
+        "y": 573,
+        "w": 375,
+        "h": 95,
+        "code": "q_vec = embed(query)\nchunks = vector_db.top_k(q_vec, k=5)\nanswer = llm.generate(prompt(query, chunks))",
+        "language": "python",
+        "step": 5
+      }
+    ]
+  }
+}
