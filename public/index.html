@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteSketch MCP — Study Notes &amp; Whiteboard</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Notebooks">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span class="brand-name">NoteSketch</span>
+        </div>
+        <button id="new-note-btn" class="btn btn-primary btn-sm" title="Create new note (Ctrl+Alt+N)">
+          + New
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <input id="search-input" type="search" placeholder="Search notes or courses..." autocomplete="off" />
+      </div>
+
+      <div id="note-list" class="note-list" role="list"></div>
+
+      <div class="sidebar-footer">
+        <span class="hint-text">Auto-saved locally &bull; API ready</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="toggle-sidebar-btn" class="icon-btn" title="Toggle sidebar (Ctrl+\)" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <input id="course-input" class="course-pill-input" type="text" placeholder="Course / Tag" maxlength="40" />
+          <input id="title-input" class="note-title-input" type="text" placeholder="Untitled Note" maxlength="160" />
+        </div>
+
+        <div class="topbar-center">
+          <div class="mode-switcher" role="tablist" aria-label="Editor mode">
+            <button class="mode-btn active" data-mode="notes" role="tab" aria-selected="true" title="Notes Mode (Ctrl+Shift+M)">Notes</button>
+            <button class="mode-btn" data-mode="split" role="tab" aria-selected="false" title="Split View">Split</button>
+            <button class="mode-btn" data-mode="whiteboard" role="tab" aria-selected="false" title="Whiteboard Mode (Ctrl+Shift+M)">Whiteboard</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="save-status" class="save-status saved" aria-live="polite">
+            <span class="status-dot"></span>
+            <span class="status-label">Saved</span>
+          </span>
+          <button id="slides-drawer-btn" class="btn btn-ghost btn-sm" title="PDF lecture slides attached to this note">
+            Slides <span id="slides-count" class="badge">0</span>
+          </button>
+          <button id="quiz-drawer-btn" class="btn btn-ghost btn-sm" title="Flashcards &amp; quizzes for this note">
+            Quiz <span id="quiz-count" class="badge">0</span>
+          </button>
+          <button id="highlights-drawer-btn" class="btn btn-ghost btn-sm" title="Review highlighted text on this page">
+            Highlights <span id="highlights-count" class="badge">0</span>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle dark/light theme" aria-label="Toggle theme">
+            <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-sun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="stage" class="stage mode-notes">
+        <!-- NOTES PANE -->
+        <section id="notes-pane" class="pane notes-pane" aria-label="Notes Editor">
+          <div class="notes-toolbar" role="toolbar" aria-label="Note formatting">
+            <div class="tool-group">
+              <button class="tb-btn" data-cmd="h1" title="Heading 1">H1</button>
+              <button class="tb-btn" data-cmd="h2" title="Heading 2">H2</button>
+              <button class="tb-btn" data-cmd="p" title="Normal text">P</button>
+            </div>
+            <div class="tool-sep"></div>
+            <div class="tool-group">
+              <button class="tb-btn" data-cmd="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+              <button class="tb-btn" data-cmd="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+              <button class="tb-btn" data-cmd="ul" title="Bullet list">&bull; List</button>
+              <button class="tb-btn" data-cmd="check" title="Study checklist">&#9745; Check</button>
+              <button class="tb-btn" data-cmd="quote" title="Formula / Callout box">Quote</button>
+              <button class="tb-btn" data-cmd="code" title="Inline code">&lt;/&gt;</button>
+            </div>
+            <div class="tool-sep"></div>
+            <div class="tool-group" title="Highlight selected text (Ctrl+H)">
+              <span class="tb-label">Highlight:</span>
+              <button class="hl-dot hl-yellow" data-hl="yellow" title="Yellow — Key concept (Ctrl+H)"></button>
+              <button class="hl-dot hl-green" data-hl="green" title="Green — Formula / Definition"></button>
+              <button class="hl-dot hl-blue" data-hl="blue" title="Blue — Example"></button>
+              <button class="hl-dot hl-pink" data-hl="pink" title="Pink — Important / Exam"></button>
+              <button class="tb-btn tb-btn-xs" data-hl="clear" title="Remove highlight">&times;</button>
+            </div>
+            <div class="tool-sep"></div>
+            <div class="tool-group">
+              <button id="insert-image-btn" class="tb-btn" title="Insert image or paste with Ctrl+V">+ Image</button>
+              <button id="insert-wb-snapshot-btn" class="tb-btn" title="Insert a snapshot of your whiteboard into this note">&#8627; WB Snapshot</button>
+              <input id="image-file-input" type="file" accept="image/*" multiple class="hidden" />
+            </div>
+          </div>
+
+          <div id="notes-scroll" class="notes-scroll">
+            <div
+              id="editor"
+              class="note-editor"
+              contenteditable="true"
+              spellcheck="true"
+              data-placeholder="Start typing your study notes, paste screenshots with Ctrl+V, or highlight key concepts..."
+            ></div>
+          </div>
+        </section>
+
+        <div id="split-resizer" class="split-resizer" role="separator" aria-orientation="vertical" title="Drag to resize Notes &amp; Whiteboard (double-click to reset 50/50)"></div>
+
+        <!-- WHITEBOARD PANE -->
+        <section id="whiteboard-pane" class="pane whiteboard-pane" aria-label="Whiteboard Canvas">
+          <canvas id="wb-canvas"></canvas>
+
+          <!-- Inline text editing overlay for whiteboard text elements -->
+          <textarea id="wb-text-input" class="wb-text-input hidden" rows="1" placeholder="Type text..."></textarea>
+
+          <!-- Top-right zoom & quick actions -->
+          <div class="wb-top-controls">
+            <button id="wb-zoom-out" class="wb-mini-btn" title="Zoom out">-</button>
+            <span id="wb-zoom-label" class="wb-zoom-label">100%</span>
+            <button id="wb-zoom-in" class="wb-mini-btn" title="Zoom in">+</button>
+            <button id="wb-fit-btn" class="wb-mini-btn" title="Fit drawing in view">Fit</button>
+            <button id="wb-export-png-btn" class="wb-mini-btn" title="Download whiteboard PNG">PNG</button>
+          </div>
+
+          <div class="wb-paste-hint">Paste screenshot <code>Ctrl+V</code> &bull; Drag to multi-select &bull; <code>Ctrl+G</code> Group &bull; Arrows snap to shapes</div>
+
+          <!-- Step-by-step diagram playback bar (appears when elements have step numbers) -->
+          <div id="wb-step-bar" class="wb-step-bar hidden" role="toolbar" aria-label="Step-by-step playback">
+            <button id="wb-step-prev" class="wb-mini-btn" title="Previous step">&lsaquo;</button>
+            <button id="wb-step-play" class="wb-mini-btn" title="Play / Pause steps">&#9654; Play</button>
+            <button id="wb-step-next" class="wb-mini-btn" title="Next step">&rsaquo;</button>
+            <span id="wb-step-label" class="wb-zoom-label">All</span>
+            <button id="wb-step-all" class="wb-mini-btn" title="Show all steps">All</button>
+          </div>
+
+          <!-- Selection context bar (appears when 1+ items selected) -->
+          <div id="wb-selection-bar" class="wb-selection-bar hidden" role="toolbar" aria-label="Selection actions">
+            <span id="wb-selection-count" class="wb-sel-count">1 selected</span>
+            <div id="wb-align-group" class="wb-sel-group hidden" aria-label="Align selected">
+              <button class="wb-mini-btn" data-align="left" title="Align left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="3" x2="4" y2="21"/><rect x="8" y="6" width="12" height="5" rx="1"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg>
+              </button>
+              <button class="wb-mini-btn" data-align="centerX" title="Align center horizontally">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><rect x="5" y="6" width="14" height="5" rx="1"/><rect x="7" y="13" width="10" height="5" rx="1"/></svg>
+              </button>
+              <button class="wb-mini-btn" data-align="right" title="Align right">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="20" y1="3" x2="20" y2="21"/><rect x="4" y="6" width="12" height="5" rx="1"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg>
+              </button>
+              <button class="wb-mini-btn" data-align="top" title="Align top">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="4" x2="21" y2="4"/><rect x="6" y="8" width="5" height="12" rx="1"/><rect x="13" y="8" width="5" height="8" rx="1"/></svg>
+              </button>
+              <button class="wb-mini-btn" data-align="centerY" title="Align middle vertically">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><rect x="6" y="5" width="5" height="14" rx="1"/><rect x="13" y="7" width="5" height="10" rx="1"/></svg>
+              </button>
+              <button class="wb-mini-btn" data-align="bottom" title="Align bottom">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="20" x2="21" y2="20"/><rect x="6" y="4" width="5" height="12" rx="1"/><rect x="13" y="8" width="5" height="8" rx="1"/></svg>
+              </button>
+              <span class="wb-sel-sep"></span>
+            </div>
+            <button id="wb-sel-group" class="wb-mini-btn hidden" title="Group selected (Ctrl+G)">Group</button>
+            <button id="wb-sel-ungroup" class="wb-mini-btn hidden" title="Ungroup (Ctrl+Shift+G)">Ungroup</button>
+            <button id="wb-sel-dup" class="wb-mini-btn" title="Duplicate (Ctrl+D)">Duplicate</button>
+            <button id="wb-sel-front" class="wb-mini-btn" title="Bring to front">Front</button>
+            <button id="wb-sel-back" class="wb-mini-btn" title="Send to back">Back</button>
+            <button id="wb-sel-del" class="wb-mini-btn wb-danger" title="Delete (Del)">Delete</button>
+          </div>
+
+          <!-- Floating bottom dock -->
+          <div class="wb-dock" role="toolbar" aria-label="Whiteboard tools">
+            <div class="wb-tool-group">
+              <button class="wb-tool active" data-tool="select" title="Select &amp; Multi-Select (V)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="pan" title="Pan / Hand Tool (H or hold Space)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="pen" title="Pen (P)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="highlighter" title="Highlighter Marker (M)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="rect" title="Rectangle (R)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="ellipse" title="Circle / Ellipse (O)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="diamond" title="Decision Diamond (D)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 21 12 12 21 3 12"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="polygon" title="Polygon (click points, double-click to close)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 20 9 17 20 7 20 4 9"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="arrow" title="Arrow (A)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9 5 19 5 19 15"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="line" title="Line (L)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="4"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="text" title="Text (T)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              </button>
+              <button class="wb-tool" data-tool="eraser" title="Eraser (E)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L14 19"/></svg>
+              </button>
+            </div>
+
+            <div class="wb-sep"></div>
+
+            <div class="wb-colors" aria-label="Stroke color">
+              <button class="wb-color active" data-color="#1e293b" style="background:#1e293b" title="Ink"></button>
+              <button class="wb-color" data-color="#2563eb" style="background:#2563eb" title="Blue"></button>
+              <button class="wb-color" data-color="#059669" style="background:#059669" title="Green"></button>
+              <button class="wb-color" data-color="#eab308" style="background:#eab308" title="Yellow"></button>
+              <button class="wb-color" data-color="#e11d48" style="background:#e11d48" title="Red / Rose"></button>
+              <button class="wb-color" data-color="#7c3aed" style="background:#7c3aed" title="Violet"></button>
+            </div>
+
+            <div class="wb-sep"></div>
+
+            <div class="wb-widths" aria-label="Stroke width">
+              <button class="wb-width active" data-width="2.5" title="Fine"><span class="w-dot w-sm"></span></button>
+              <button class="wb-width" data-width="5" title="Medium"><span class="w-dot w-md"></span></button>
+              <button class="wb-width" data-width="10" title="Bold"><span class="w-dot w-lg"></span></button>
+            </div>
+
+            <div class="wb-sep"></div>
+
+            <div class="wb-tool-group">
+              <button id="wb-add-latex-btn" class="wb-action-btn" title="Insert LaTeX equation">&Sigma; Math</button>
+              <button id="wb-add-image-btn" class="wb-action-btn" title="Place image on whiteboard">+ Img</button>
+              <input id="wb-image-input" type="file" accept="image/*" multiple class="hidden" />
+              <button id="wb-undo-btn" class="wb-action-btn" title="Undo (Ctrl+Z)">&#8630;</button>
+              <button id="wb-redo-btn" class="wb-action-btn" title="Redo (Ctrl+Y)">&#8631;</button>
+              <button id="wb-send-to-notes-btn" class="wb-action-btn" title="Insert whiteboard snapshot into Notes">&#8624; To Notes</button>
+              <button id="wb-clear-btn" class="wb-action-btn wb-danger" title="Clear whiteboard">Clear</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Highlights Slide-over Drawer -->
+    <aside id="highlights-drawer" class="highlights-drawer hidden" aria-label="Page Highlights">
+      <div class="drawer-header">
+        <h3>Page Highlights</h3>
+        <button id="close-drawer-btn" class="icon-btn" aria-label="Close highlights drawer">&times;</button>
+      </div>
+      <p class="drawer-sub">Everything you highlighted on this page for quick exam review.</p>
+      <div id="highlights-list" class="highlights-list"></div>
+    </aside>
+
+    <!-- PDF Slides Drawer -->
+    <aside id="slides-drawer" class="highlights-drawer hidden" aria-label="PDF Slides">
+      <div class="drawer-header">
+        <h3>Lecture Slides (PDF)</h3>
+        <button id="close-slides-btn" class="icon-btn" aria-label="Close slides drawer">&times;</button>
+      </div>
+      <p class="drawer-sub">Import a PDF to read pages, annotate on the Whiteboard, or link into Notes.</p>
+      <div class="drawer-actions">
+        <button id="import-pdf-btn" class="btn btn-primary btn-sm">+ Import PDF</button>
+        <input id="pdf-file-input" type="file" accept="application/pdf" class="hidden" />
+      </div>
+      <div id="slides-list" class="highlights-list"></div>
+    </aside>
+
+    <!-- Quiz & Flashcards Drawer -->
+    <aside id="quiz-drawer" class="highlights-drawer hidden" aria-label="Study Quiz and Flashcards">
+      <div class="drawer-header">
+        <h3>Flashcards &amp; Quiz</h3>
+        <button id="close-quiz-btn" class="icon-btn" aria-label="Close quiz drawer">&times;</button>
+      </div>
+      <div id="quiz-progress" class="quiz-progress"></div>
+      <div class="drawer-actions">
+        <button id="add-flashcard-btn" class="btn btn-sm">+ Add Card</button>
+      </div>
+      <div id="quiz-list" class="highlights-list"></div>
+    </aside>
+  </div>
+
+  <!-- Floating Selection Toolbar (appears on text selection in Notes) -->
+  <div id="selection-popover" class="selection-popover hidden" role="toolbar" aria-label="Quick format and highlight">
+    <button class="hl-dot hl-yellow" data-pop-hl="yellow" title="Highlight Yellow"></button>
+    <button class="hl-dot hl-green" data-pop-hl="green" title="Highlight Green"></button>
+    <button class="hl-dot hl-blue" data-pop-hl="blue" title="Highlight Blue"></button>
+    <button class="hl-dot hl-pink" data-pop-hl="pink" title="Highlight Pink"></button>
+    <button class="pop-btn" data-pop-hl="clear" title="Clear Highlight">&times;</button>
+    <span class="pop-sep"></span>
+    <button class="pop-btn" data-pop-cmd="bold" title="Bold"><strong>B</strong></button>
+    <button class="pop-btn" data-pop-cmd="code" title="Code">&lt;/&gt;</button>
+    <button class="pop-btn" id="pop-to-wb-btn" title="Send selected text as card to Whiteboard">&rarr; WB</button>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <img id="lightbox-img" alt="Zoomed screenshot" />
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/whiteboard.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
