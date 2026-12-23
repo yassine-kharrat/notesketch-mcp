@@ -1,6 +1,7 @@
 {
   "name": "notesketch-mcp",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "NoteSketch MCP — local study notebook and infinite whiteboard with Dagre auto-layout, validation, and MCP server",
   "main": "server.js",
   "scripts": {
