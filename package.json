@@ -14,7 +14,7 @@
     "eval:scenarios": "node scripts/eval-scenarios.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",

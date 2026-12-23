@@ -15,6 +15,7 @@ AI assistants draw auto-laid-out diagrams on a study whiteboard, check them for 
 ## Setup
 
 ### One-Command Local Install
+Requires Node 22.13+.
 ```bash
 git clone https://github.com/yassine-kharrat/notesketch-mcp.git && cd notesketch-mcp && npm ci && npm start
 ```
@@ -104,4 +105,4 @@ Real BPE token counts (`js-tiktoken` `cl100k_base`) on the 49-element RAG note f
 
 - [docs/architecture.md](docs/architecture.md) — Full system diagram, 19-tool MCP inventory, token methodology, and 10 scripted scenario results
 - [docs/security.md](docs/security.md) — DNS-pinned SSRF protection, browser `Host`/`Origin` isolation, and PDF path containment
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) — Automated CI across Node 20 and 22
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) — Automated CI across Node 22 and 24
