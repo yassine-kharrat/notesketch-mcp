@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check core modules
+        run: |
+          node --check server.js
+          node --check mcp-server.js
+          node --check launcher.js
+          node --check lib/layout.js
+          node --check lib/board-render.js
+          node --check lib/assets.js
+          node --check lib/toon.js
+          node --check public/app.js
+          node --check public/whiteboard.js
+
+      - name: Run unit, integration, and security tests
+        run: npm test
+
+      - name: Run token ablation and 20-diagram benchmarks
+        run: |
+          npm run bench:tokens
+          npm run bench:diagrams
+
+      - name: Run 10 scripted end-to-end MCP scenarios
+        run: npm run eval:scenarios
