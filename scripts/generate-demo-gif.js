@@ -228,68 +228,166 @@ async function encodeGif(outPath, frameItems) {
   console.log(`Generated ${outPath}: ${frameItems.length} frames, ${(totalMs / 1000).toFixed(1)}s, ${Math.round(buf.length / 1024)} KB (GifEncoder fallback)`);
 }
 
+async function showClaudeDesktopScene(evalJs, phase) {
+  await evalJs(`(() => {
+    const phase = ${JSON.stringify(phase)};
+    let root = document.getElementById('claude-desktop-scene');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'claude-desktop-scene';
+      Object.assign(root.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '10000',
+        display: 'flex',
+        background: '#faf9f5',
+        color: '#1f1e1d',
+        fontFamily: '"Segoe UI", system-ui, -apple-system, sans-serif'
+      });
+      document.body.appendChild(root);
+    }
+
+    const toolsDone = phase === 'done';
+    const toolPills = [
+      { name: 'create_note', arg: 'title="RAG Architecture — Study Demo", mode="split"' },
+      { name: 'draw_diagram', arg: 'containers=2, layout="LR", nodes=7, steps=1..6' },
+      { name: 'add_latex + add_code_block', arg: 'cosine similarity + top_k retrieval' },
+      { name: 'manage_quiz', arg: '2 cards added (MCQ + flashcard)' }
+    ];
+
+    const toolsHtml = toolPills.map((t, idx) => {
+      const finished = toolsDone || idx === 0;
+      const icon = finished
+        ? '<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;">✓</span>'
+        : '<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:#e0e7ff;color:#4338ca;font-weight:700;font-size:11px;">⋯</span>';
+      return (
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #e5e2da;border-radius:10px;background:#ffffff;margin-bottom:8px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            icon +
+            '<span style="font-size:13px;font-weight:600;color:#1f1e1d;">notesketch : <code style="font-family:Consolas,monospace;color:#2563eb;font-weight:600;">' + t.name + '</code></span>' +
+            '<span style="font-size:12.5px;color:#6b6860;font-family:Consolas,monospace;">' + t.arg + '</span>' +
+          '</div>' +
+          '<span style="font-size:11.5px;font-weight:600;color:' + (finished ? '#15803d' : '#6366f1') + ';">' + (finished ? 'OK' : 'Running…') + '</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    const replyBlock = toolsDone ? (
+      '<div style="margin-top:14px;font-size:16px;line-height:1.6;color:#1f1e1d;">' +
+        'Created <strong>RAG Architecture — Study Demo</strong> in NoteSketch MCP ' +
+        '(<code style="font-family:Consolas,monospace;background:#efece4;padding:2px 6px;border-radius:5px;font-size:14px;">valid: true</code>, 0 overlaps, 0 arrow crossings, 49 elements). ' +
+        'Open the app to read the highlighted notes and play Steps 1–6.' +
+      '</div>' +
+      '<div style="margin-top:18px;display:inline-flex;align-items:center;gap:10px;position:relative;">' +
+        '<div style="display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:10px;background:#181a1f;color:#ffffff;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(24,26,31,0.18);">' +
+          '<span style="width:20px;height:20px;border-radius:5px;background:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">N</span>' +
+          '<span>Open NoteSketch MCP (http://127.0.0.1:3456)</span>' +
+          '<span style="opacity:0.8;">↗</span>' +
+        '</div>' +
+        '<svg width="26" height="26" viewBox="0 0 24 24" style="position:relative;left:-14px;top:14px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35));">' +
+          '<path d="M4 2 L4 19 L9 14.5 L12.5 21 L15 19.7 L11.5 13 L18 13 Z" fill="#ffffff" stroke="#111827" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '</svg>' +
+      '</div>'
+    ) : (
+      '<div style="margin-top:10px;font-size:14.5px;color:#6b6860;">Calling <code style="font-family:Consolas,monospace;color:#2563eb;">notesketch-mcp</code> over stdio… laying out Dagre containers and checking geometry.</div>'
+    );
+
+    root.innerHTML =
+      // Left Claude Desktop sidebar
+      '<aside style="width:300px;background:#f3f1ea;border-right:1px solid #e5e2da;padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;">' +
+        '<div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              '<div style="width:28px;height:28px;border-radius:8px;background:#d97757;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;">C</div>' +
+              '<span style="font-weight:700;font-size:16px;color:#1f1e1d;">Claude Desktop</span>' +
+            '</div>' +
+            '<span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:#e6f4ea;color:#137333;">MCP Connected</span>' +
+          '</div>' +
+          '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#78746c;margin:14px 8px 8px;">Recent Chats</div>' +
+          '<div style="padding:9px 12px;border-radius:8px;background:#e7e4db;font-size:13.5px;font-weight:600;color:#1f1e1d;margin-bottom:4px;">RAG Architecture Study Note</div>' +
+          '<div style="padding:9px 12px;border-radius:8px;font-size:13.5px;color:#5c5851;">TCP 3-Way Handshake Lab</div>' +
+          '<div style="padding:9px 12px;border-radius:8px;font-size:13.5px;color:#5c5851;">OS Page Table Diagram</div>' +
+        '</div>' +
+        '<div style="padding:12px;border-radius:10px;background:#ffffff;border:1px solid #e5e2da;">' +
+          '<div style="font-size:11px;font-weight:700;color:#78746c;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Active MCP Server</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+            '<span style="font-family:Consolas,monospace;font-size:13px;font-weight:700;color:#1f1e1d;">notesketch-mcp</span>' +
+            '<span style="font-size:11px;color:#15803d;font-weight:600;">● 19 tools</span>' +
+          '</div>' +
+        '</div>' +
+      '</aside>' +
+      // Main Chat Area
+      '<main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 48px 30px;">' +
+        '<div style="width:100%;max-width:1040px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #e7e4db;margin-bottom:34px;">' +
+            '<span style="font-size:15px;font-weight:600;color:#1f1e1d;">RAG Architecture Study Note</span>' +
+            '<span style="font-size:12.5px;color:#6b6860;background:#efece4;padding:4px 10px;border-radius:999px;">Tools: notesketch (stdio)</span>' +
+          '</div>' +
+          // User Prompt Bubble
+          '<div style="display:flex;justify-content:flex-end;margin-bottom:28px;">' +
+            '<div style="max-width:780px;background:#efece4;border:1px solid #e2ded3;border-radius:16px;padding:16px 22px;font-size:17px;line-height:1.5;color:#1f1e1d;">' +
+              'Explain RAG architecture and create a study note in NoteSketch with a step-by-step whiteboard diagram, cosine similarity LaTeX, Python snippet, and quiz cards.' +
+            '</div>' +
+          '</div>' +
+          // Claude Response + MCP Tool Cards
+          '<div style="display:flex;gap:16px;align-items:flex-start;">' +
+            '<div style="width:34px;height:34px;border-radius:10px;background:#d97757;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;margin-top:2px;">C</div>' +
+            '<div style="flex:1;">' +
+              '<div style="font-size:13px;font-weight:700;color:#6b6860;margin-bottom:10px;">Claude &bull; Using MCP tools</div>' +
+              toolsHtml +
+              replyBlock +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        // Bottom Composer Preview
+        '<div style="width:100%;max-width:1040px;background:#ffffff;border:1px solid #dfdbd0;border-radius:16px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(0,0,0,0.03);">' +
+          '<span style="font-size:14.5px;color:#9a958c;">Reply to Claude…</span>' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            '<span style="font-size:12px;font-weight:600;color:#2563eb;background:#eff6ff;padding:4px 10px;border-radius:999px;">+ notesketch MCP</span>' +
+            '<span style="width:30px;height:30px;border-radius:8px;background:#1f1e1d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">↑</span>' +
+          '</div>' +
+        '</div>' +
+      '</main>';
+  })()`);
+}
+
 /**
- * 1. Main Hero GIF (docs/demo.gif): Real Chromium recording of the actual RAG Architecture note,
- *    rich highlighted study notes, 2-container Dagre diagram + LaTeX + Python code card, and step playback.
+ * 1. Main Hero GIF (docs/demo.gif): Real Chromium recording showing the user prompting Claude Desktop
+ *    with notesketch-mcp, then opening the live NoteSketch browser app to inspect the RAG note & step playback.
  */
 async function generateMainSuccessGif() {
   const ragFixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'rag-demo-fixture.json'), 'utf8'));
   const v = validateWhiteboard(ragFixture.whiteboard.elements);
   if (!v.valid) throw new Error('RAG fixture failed validation: ' + JSON.stringify(v));
 
-  const emptyNote = {
-    ...ragFixture,
-    documentHtml: '<h1>RAG (Retrieval-Augmented Generation)</h1><p style="color:#64748b">Waiting for MCP assistant...</p>',
-    highlights: [],
-    whiteboard: { viewport: { x: 0, y: 0, zoom: 1 }, layers: ['default'], elements: [] }
-  };
-
-  const frames = await withLiveBrowserSession([emptyNote], async ({ evalJs, setOverlay, captureFrame, putNoteUpdate, wait }) => {
+  const frames = await withLiveBrowserSession([ragFixture], async ({ evalJs, setOverlay, captureFrame, wait }) => {
     const out = [];
-    // Configure crisp 31% Notes / 69% Whiteboard split layout with sidebar collapsed
+    // Prepare the live NoteSketch app behind the Claude Desktop intro scene
     await evalJs(`
       document.getElementById('toggle-sidebar-btn')?.click();
       const stage = document.getElementById('stage') || document.querySelector('.stage');
       if (stage) stage.style.setProperty('--split-notes-pct', '31%');
       window.dispatchEvent(new Event('resize'));
+      setTimeout(() => document.getElementById('wb-fit-btn')?.click(), 180);
     `);
-    await wait(250);
-
-    // Frame 1: Prompt queued in MCP client
-    await setOverlay({
-      badge: 'MCP PROMPT (stdio)',
-      color: '#2563eb',
-      prompt: '"Explain RAG + draw pipeline with steps"',
-      lines: [
-        { text: '> create_note(mode="split", highlights + quizzes)', color: '#93c5fd' },
-        { text: '> draw_diagram(containers: 2, Dagre LR) + latex + code', color: '#cbd5e1' }
-      ]
-    });
-    await wait(150);
-    out.push({ png: await captureFrame(), delay: 2000 });
-
-    // Frame 2: Live SSE push from MCP server -> full RAG note + whiteboard renders in browser
-    await putNoteUpdate(ragFixture.id, {
-      documentHtml: ragFixture.documentHtml,
-      highlights: ragFixture.highlights,
-      whiteboard: ragFixture.whiteboard
-    });
     await wait(450);
-    await evalJs(`document.getElementById('wb-fit-btn')?.click();`);
-    await wait(350);
-    await setOverlay({
-      badge: 'LIVE SSE SYNC (/api/events)',
-      color: '#059669',
-      prompt: 'valid: true | 0 overlaps | 0 crossings',
-      lines: [
-        { text: '> 49 elements rendered (containers, LaTeX, Python code)', color: '#6ee7b7' },
-        { text: '> Playing Steps 1 -> 6 with sticky packet animation...', color: '#fde047' }
-      ]
-    });
-    await wait(120);
-    out.push({ png: await captureFrame(), delay: 2500 });
 
-    // Frames 3..14: Click real Step Next button through Steps 1 -> 6, capturing smooth packet animation
+    // Frame 1 (2.4s): User asks Claude Desktop -> MCP calls in progress
+    await showClaudeDesktopScene(evalJs, 'running');
+    await wait(120);
+    out.push({ png: await captureFrame(), delay: 2400 });
+
+    // Frame 2 (2.8s): Claude Desktop completes MCP calls & offers "Open NoteSketch MCP" link
+    await showClaudeDesktopScene(evalJs, 'done');
+    await wait(120);
+    out.push({ png: await captureFrame(), delay: 2800 });
+
+    // Frame 3 (2.6s): User opens NoteSketch MCP -> full RAG note + fitted Dagre board cleanly visible
+    await evalJs(`document.getElementById('claude-desktop-scene')?.remove();`);
+    await wait(200);
+    out.push({ png: await captureFrame(), delay: 2600 });
+
+    // Frames 4..15: Step-by-step packet playback across Steps 1 -> 6
     const stepMsgs = {
       1: 'Offline Indexing: Chunk PDFs & embed vectors',
       2: 'Offline Indexing: Upsert into Vector DB (HNSW)',
